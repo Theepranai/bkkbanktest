@@ -11,6 +11,12 @@ Accept: application/json
 
 ###
 
+# Get all external users from JSONPlaceholder
+GET {{webapi_HostAddress}}/external/users
+Accept: application/json
+
+###
+
 # Get specific user (existing)
 GET {{webapi_HostAddress}}/users/1
 Accept: application/json
