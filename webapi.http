@@ -1,0 +1,134 @@
+@webapi_HostAddress = http://localhost:5197
+
+GET {{webapi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
+
+# Get all users
+GET {{webapi_HostAddress}}/users
+Accept: application/json
+
+###
+
+# Get specific user (existing)
+GET {{webapi_HostAddress}}/users/1
+Accept: application/json
+
+###
+
+# Get specific user (non-existent)
+GET {{webapi_HostAddress}}/users/999
+Accept: application/json
+
+###
+
+# Create a new user
+POST {{webapi_HostAddress}}/users
+Content-Type: application/json
+
+{
+  "name": "Patricia Lebsack",
+  "username": "Karianne",
+  "email": "Julianne.OConner@kory.org",
+  "phone": "493-170-9623 x156",
+  "website": "kale.biz"
+}
+
+###
+
+# Update existing user
+PUT {{webapi_HostAddress}}/users/2
+Content-Type: application/json
+
+{
+  "name": "Ervin Howell II",
+  "username": "Antonette",
+  "email": "Shanna@melissa.tv",
+  "phone": "010-692-6593 x09125",
+  "website": "anastasia.net"
+}
+
+###
+
+# Update non-existent user
+PUT {{webapi_HostAddress}}/users/999
+Content-Type: application/json
+
+{
+  "name": "Non Existent",
+  "username": "noone",
+  "email": "noone@example.com",
+  "phone": "123-456-7890",
+  "website": "noone.org"
+}
+
+###
+
+# Delete existing user
+DELETE {{webapi_HostAddress}}/users/3
+
+###
+
+# Delete non-existent user
+DELETE {{webapi_HostAddress}}/users/999
+
+###
+
+# Create user with missing Name (expecting 400 BadRequest)
+POST {{webapi_HostAddress}}/users
+Content-Type: application/json
+
+{
+  "name": "",
+  "username": "Karianne",
+  "email": "Julianne.OConner@kory.org",
+  "phone": "493-170-9623 x156",
+  "website": "kale.biz"
+}
+
+###
+
+# Create user with missing Username (expecting 400 BadRequest)
+POST {{webapi_HostAddress}}/users
+Content-Type: application/json
+
+{
+  "name": "Patricia Lebsack",
+  "username": "",
+  "email": "Julianne.OConner@kory.org",
+  "phone": "493-170-9623 x156",
+  "website": "kale.biz"
+}
+
+###
+
+# Create user with missing Email (expecting 400 BadRequest)
+POST {{webapi_HostAddress}}/users
+Content-Type: application/json
+
+{
+  "name": "Patricia Lebsack",
+  "username": "Karianne",
+  "email": "",
+  "phone": "493-170-9623 x156",
+  "website": "kale.biz"
+}
+
+###
+
+# Update user with missing Name (expecting 400 BadRequest)
+PUT {{webapi_HostAddress}}/users/2
+Content-Type: application/json
+
+{
+  "name": "",
+  "username": "Antonette",
+  "email": "Shanna@melissa.tv",
+  "phone": "010-692-6593 x09125",
+  "website": "anastasia.net"
+}
+
+###
+
+
