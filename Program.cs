@@ -1,7 +1,10 @@
+using webapi.Application.Users;
+using webapi.Domain.Users;
 using webapi.Endpoints;
-using webapi.Models;
-using webapi.Repositories;
-using webapi.Services;
+using webapi.Infrastructure.Caching;
+using webapi.Infrastructure.Messaging.Kafka;
+using webapi.Infrastructure.Messaging.RabbitMQ;
+using webapi.Infrastructure.Users;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,22 +13,42 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddHealthChecks();
 
-// Register Custom Services and Repositories
+// Register Repositories & Application Services
 builder.Services.AddSingleton<IUserRepository, InMemoryUserRepository>();
-builder.Services.AddHttpClient<HttpClientService>(client =>
+builder.Services.AddTransient<IUserService, UserService>();
+
+// Register External HTTP Client
+builder.Services.AddHttpClient<JsonPlaceholderUserService>(client =>
 {
     client.BaseAddress = new Uri("https://jsonplaceholder.typicode.com/");
 });
 
+// Register Redis Cache
+builder.Services.AddStackExchangeRedisCache(options =>
+{
+    options.Configuration = builder.Configuration.GetConnectionString("Redis") ?? "localhost:6379";
+    options.InstanceName = builder.Configuration["RedisCache:InstanceName"] ?? "webapi_";
+});
+builder.Services.AddSingleton<ICacheService, RedisCacheService>();
+
+// Register Kafka Producer & Consumer Hosted Service
+builder.Services.AddSingleton<IKafkaProducerService, KafkaProducerService>();
+builder.Services.AddHostedService<KafkaConsumerHostedService>();
+
+// Register RabbitMQ Publisher & Consumer Hosted Service
+builder.Services.AddSingleton<IRabbitMQPublisher, RabbitMQPublisher>();
+builder.Services.AddHostedService<RabbitMQConsumerHostedService>();
+
 var app = builder.Build();
 
+// Seed initial external users into repository
 using (var scope = app.Services.CreateScope())
 {
-    var httpClientService = scope.ServiceProvider.GetRequiredService<HttpClientService>();
+    var externalUserService = scope.ServiceProvider.GetRequiredService<JsonPlaceholderUserService>();
     var userRepository = scope.ServiceProvider.GetRequiredService<IUserRepository>();
     try
     {
-        var externalUsers = await httpClientService.GetUsersAsync();
+        var externalUsers = await externalUserService.GetUsersAsync();
         foreach (var user in externalUsers)
         {
             userRepository.Add(new UserInput(
@@ -39,7 +62,7 @@ using (var scope = app.Services.CreateScope())
     }
     catch
     {
-        // Ignored or custom error handling
+        // Ignore seed failure if external API is unreachable
     }
 }
 
@@ -49,8 +72,11 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+else
+{
+    app.UseHttpsRedirection();
+}
 
-app.UseHttpsRedirection();
 app.UseHealthChecks("/health");
 
 // Map Endpoints using extension modules

@@ -1,13 +1,13 @@
 using System.Net.Http.Json;
-using webapi.Models;
+using webapi.Domain.Users;
 
-namespace webapi.Services;
+namespace webapi.Infrastructure.Users;
 
-public class HttpClientService
+public class JsonPlaceholderUserService
 {
     private readonly HttpClient _httpClient;
 
-    public HttpClientService(HttpClient httpClient)
+    public JsonPlaceholderUserService(HttpClient httpClient)
     {
         _httpClient = httpClient;
     }

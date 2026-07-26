@@ -1,4 +1,4 @@
-using webapi.Models;
+using webapi.Domain.Weather;
 
 namespace webapi.Endpoints;
 

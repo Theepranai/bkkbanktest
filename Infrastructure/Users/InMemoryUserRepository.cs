@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
-using webapi.Models;
+using webapi.Domain.Users;
 
-namespace webapi.Repositories;
+namespace webapi.Infrastructure.Users;
 
 public class InMemoryUserRepository : IUserRepository
 {

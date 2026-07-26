@@ -1,6 +1,6 @@
-using webapi.Models;
-using webapi.Services;
-using webapi.Repositories;
+using webapi.Application.Users;
+using webapi.Domain.Users;
+using webapi.Infrastructure.Users;
 
 namespace webapi.Endpoints;
 
@@ -8,11 +8,11 @@ public static class UserEndpoints
 {
     public static void MapUserEndpoints(this IEndpointRouteBuilder app)
     {
-        app.MapGet("/external/users", async (HttpClientService httpClientService, CancellationToken cancellationToken) =>
+        app.MapGet("/external/users", async (JsonPlaceholderUserService externalUserService, CancellationToken cancellationToken) =>
         {
             try
             {
-                var externalUsers = await httpClientService.GetUsersAsync(cancellationToken);
+                var externalUsers = await externalUserService.GetUsersAsync(cancellationToken);
                 return Results.Ok(externalUsers);
             }
             catch (Exception)
@@ -23,20 +23,23 @@ public static class UserEndpoints
         .WithName("GetExternalUsers")
         .WithOpenApi();
 
-        app.MapGet("/users", (IUserRepository repository) => 
-            Results.Ok(repository.GetAll()))
+        app.MapGet("/users", async (IUserService userService, CancellationToken cancellationToken) =>
+        {
+            var users = await userService.GetAllUsersAsync(cancellationToken);
+            return Results.Ok(users);
+        })
         .WithName("GetUsers")
         .WithOpenApi();
 
-        app.MapGet("/users/{userId:long}", (long userId, IUserRepository repository) =>
+        app.MapGet("/users/{userId:long}", async (long userId, IUserService userService, CancellationToken cancellationToken) =>
         {
-            var user = repository.GetById(userId);
+            var user = await userService.GetUserByIdAsync(userId, cancellationToken);
             return user is not null ? Results.Ok(user) : Results.NotFound();
         })
         .WithName("GetUserById")
         .WithOpenApi();
 
-        app.MapPost("/users", (UserInput input, IUserRepository repository) =>
+        app.MapPost("/users", async (UserInput input, IUserService userService, CancellationToken cancellationToken) =>
         {
             if (string.IsNullOrWhiteSpace(input.Name) ||
                 string.IsNullOrWhiteSpace(input.Username) ||
@@ -45,13 +48,13 @@ public static class UserEndpoints
                 return Results.BadRequest("Name, Username, and Email are required.");
             }
 
-            var newUser = repository.Add(input);
+            var newUser = await userService.CreateUserAsync(input, cancellationToken);
             return Results.Created($"/users/{newUser.Id}", newUser);
         })
         .WithName("CreateUser")
         .WithOpenApi();
 
-        app.MapPut("/users/{userId:long}", (long userId, UserInput input, IUserRepository repository) =>
+        app.MapPut("/users/{userId:long}", async (long userId, UserInput input, IUserService userService, CancellationToken cancellationToken) =>
         {
             if (string.IsNullOrWhiteSpace(input.Name) ||
                 string.IsNullOrWhiteSpace(input.Username) ||
@@ -60,15 +63,15 @@ public static class UserEndpoints
                 return Results.BadRequest("Name, Username, and Email are required.");
             }
 
-            var updated = repository.Update(userId, input);
+            var updated = await userService.UpdateUserAsync(userId, input, cancellationToken);
             return updated ? Results.NoContent() : Results.NotFound();
         })
         .WithName("UpdateUser")
         .WithOpenApi();
 
-        app.MapDelete("/users/{userId:long}", (long userId, IUserRepository repository) =>
+        app.MapDelete("/users/{userId:long}", async (long userId, IUserService userService, CancellationToken cancellationToken) =>
         {
-            var deleted = repository.Delete(userId);
+            var deleted = await userService.DeleteUserAsync(userId, cancellationToken);
             return deleted ? Results.NoContent() : Results.NotFound();
         })
         .WithName("DeleteUser")

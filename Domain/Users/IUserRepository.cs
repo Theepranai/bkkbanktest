@@ -1,6 +1,4 @@
-using webapi.Models;
-
-namespace webapi.Repositories;
+namespace webapi.Domain.Users;
 
 public interface IUserRepository
 {

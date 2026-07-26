@@ -1,4 +1,4 @@
-namespace webapi.Models;
+namespace webapi.Domain.Weather;
 
 public record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
 {
