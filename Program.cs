@@ -1,3 +1,4 @@
+using FluentValidation;
 using webapi.Application.Users;
 using webapi.Domain.Users;
 using webapi.Endpoints;
@@ -12,6 +13,9 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddHealthChecks();
+
+// Register FluentValidation Validators
+builder.Services.AddValidatorsFromAssemblyContaining<UserInputValidator>();
 
 // Register Repositories & Application Services
 builder.Services.AddSingleton<IUserRepository, InMemoryUserRepository>();

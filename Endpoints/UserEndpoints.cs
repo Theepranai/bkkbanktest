@@ -1,5 +1,6 @@
 using webapi.Application.Users;
 using webapi.Domain.Users;
+using webapi.Endpoints.Filters;
 using webapi.Infrastructure.Users;
 
 namespace webapi.Endpoints;
@@ -41,32 +42,20 @@ public static class UserEndpoints
 
         app.MapPost("/users", async (UserInput input, IUserService userService, CancellationToken cancellationToken) =>
         {
-            if (string.IsNullOrWhiteSpace(input.Name) ||
-                string.IsNullOrWhiteSpace(input.Username) ||
-                string.IsNullOrWhiteSpace(input.Email))
-            {
-                return Results.BadRequest("Name, Username, and Email are required.");
-            }
-
             var newUser = await userService.CreateUserAsync(input, cancellationToken);
             return Results.Created($"/users/{newUser.Id}", newUser);
         })
         .WithName("CreateUser")
+        .AddEndpointFilter<ValidationFilter<UserInput>>()
         .WithOpenApi();
 
         app.MapPut("/users/{userId:long}", async (long userId, UserInput input, IUserService userService, CancellationToken cancellationToken) =>
         {
-            if (string.IsNullOrWhiteSpace(input.Name) ||
-                string.IsNullOrWhiteSpace(input.Username) ||
-                string.IsNullOrWhiteSpace(input.Email))
-            {
-                return Results.BadRequest("Name, Username, and Email are required.");
-            }
-
             var updated = await userService.UpdateUserAsync(userId, input, cancellationToken);
             return updated ? Results.NoContent() : Results.NotFound();
         })
         .WithName("UpdateUser")
+        .AddEndpointFilter<ValidationFilter<UserInput>>()
         .WithOpenApi();
 
         app.MapDelete("/users/{userId:long}", async (long userId, IUserService userService, CancellationToken cancellationToken) =>
