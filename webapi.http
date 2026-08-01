@@ -18,7 +18,7 @@ Accept: application/json
 ###
 
 # Get specific user (existing)
-GET {{webapi_HostAddress}}/users/1
+GET {{webapi_HostAddress}}/users/2
 Accept: application/json
 
 ###
@@ -48,7 +48,7 @@ PUT {{webapi_HostAddress}}/users/2
 Content-Type: application/json
 
 {
-  "name": "Ervin Howell II",
+  "name": "Ervin Howell II32",
   "username": "Antonette",
   "email": "Shanna@melissa.tv",
   "phone": "010-692-6593 x09125",

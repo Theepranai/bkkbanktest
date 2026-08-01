@@ -52,7 +52,7 @@ public static class UserEndpoints
         app.MapPut("/users/{userId:long}", async (long userId, UserInput input, IUserService userService, CancellationToken cancellationToken) =>
         {
             var updated = await userService.UpdateUserAsync(userId, input, cancellationToken);
-            return updated ? Results.NoContent() : Results.NotFound();
+            return updated ? Results.Ok() : Results.NotFound();
         })
         .WithName("UpdateUser")
         .AddEndpointFilter<ValidationFilter<UserInput>>()
@@ -61,7 +61,7 @@ public static class UserEndpoints
         app.MapDelete("/users/{userId:long}", async (long userId, IUserService userService, CancellationToken cancellationToken) =>
         {
             var deleted = await userService.DeleteUserAsync(userId, cancellationToken);
-            return deleted ? Results.NoContent() : Results.NotFound();
+            return deleted ? Results.Ok() : Results.NotFound();
         })
         .WithName("DeleteUser")
         .WithOpenApi();

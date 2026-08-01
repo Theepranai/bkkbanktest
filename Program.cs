@@ -27,21 +27,43 @@ builder.Services.AddHttpClient<JsonPlaceholderUserService>(client =>
     client.BaseAddress = new Uri("https://jsonplaceholder.typicode.com/");
 });
 
-// Register Redis Cache
-builder.Services.AddStackExchangeRedisCache(options =>
+// Register Redis Cache (or NullCacheService if disabled)
+if (builder.Configuration.GetValue<bool>("Redis:Enabled"))
 {
-    options.Configuration = builder.Configuration.GetConnectionString("Redis") ?? "localhost:6379";
-    options.InstanceName = builder.Configuration["RedisCache:InstanceName"] ?? "webapi_";
-});
-builder.Services.AddSingleton<ICacheService, RedisCacheService>();
+    builder.Services.AddStackExchangeRedisCache(options =>
+    {
+        options.Configuration = builder.Configuration.GetConnectionString("Redis") ?? "localhost:6379";
+        options.InstanceName = builder.Configuration["Redis:InstanceName"] ?? "webapi_";
+    });
+    builder.Services.AddSingleton<ICacheService, RedisCacheService>();
+}
+else
+{
+    builder.Services.AddSingleton<ICacheService, NullCacheService>();
+}
 
-// Register Kafka Producer & Consumer Hosted Service
-builder.Services.AddSingleton<IKafkaProducerService, KafkaProducerService>();
-builder.Services.AddHostedService<KafkaConsumerHostedService>();
+// Register Kafka Producer & Consumer (or NullKafkaProducerService if disabled)
+if (builder.Configuration.GetValue<bool>("Kafka:Enabled"))
+{
+    builder.Services.AddSingleton<IKafkaProducerService, KafkaProducerService>();
+    builder.Services.AddHostedService<KafkaConsumerHostedService>();
+}
+else
+{
+    builder.Services.AddSingleton<IKafkaProducerService, NullKafkaProducerService>();
+}
 
-// Register RabbitMQ Publisher & Consumer Hosted Service
-builder.Services.AddSingleton<IRabbitMQPublisher, RabbitMQPublisher>();
-builder.Services.AddHostedService<RabbitMQConsumerHostedService>();
+// Register RabbitMQ Publisher & Consumer (or NullRabbitMQPublisher if disabled)
+if (builder.Configuration.GetValue<bool>("RabbitMQ:Enabled"))
+{
+    builder.Services.AddSingleton<IRabbitMQPublisher, RabbitMQPublisher>();
+    builder.Services.AddHostedService<RabbitMQConsumerHostedService>();
+}
+else
+{
+    builder.Services.AddSingleton<IRabbitMQPublisher, NullRabbitMQPublisher>();
+}
+
 
 var app = builder.Build();
 

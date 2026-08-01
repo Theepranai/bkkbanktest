@@ -22,6 +22,12 @@ public class RabbitMQConsumerHostedService : BackgroundService
 
     protected override Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        if (!_configuration.GetValue<bool>("RabbitMQ:Enabled"))
+        {
+            _logger.LogInformation("RabbitMQ is disabled in configuration. Skipping consumer hosted service.");
+            return Task.CompletedTask;
+        }
+
         var hostName = _configuration["RabbitMQ:HostName"] ?? "localhost";
         var port = int.Parse(_configuration["RabbitMQ:Port"] ?? "5672");
         var userName = _configuration["RabbitMQ:UserName"] ?? "guest";

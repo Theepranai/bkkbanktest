@@ -21,6 +21,12 @@ public class KafkaConsumerHostedService : BackgroundService
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        if (!_configuration.GetValue<bool>("Kafka:Enabled"))
+        {
+            _logger.LogInformation("Kafka is disabled in configuration. Skipping consumer hosted service.");
+            return;
+        }
+
         await Task.Yield(); // Offload from main thread
 
         var bootstrapServers = _configuration["Kafka:BootstrapServers"] ?? "localhost:9092";
